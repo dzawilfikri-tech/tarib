@@ -10,6 +10,7 @@ export default function IrabCard({ word, index, id }) {
   return (
     <article
       id={id}
+      dir="ltr"
       style={{ animationDelay: `${Math.min(index * 60, 600)}ms` }}
       className={`scroll-mt-24 animate-slide-up rounded-xl border-l-[6px] ${c.border} ${c.bg}
         bg-white/90 dark:bg-darkcard/90 p-4 shadow-sm ring-1 ring-black/5 dark:ring-white/5

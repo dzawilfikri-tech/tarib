@@ -9,7 +9,6 @@ import StructurePanel from './components/StructurePanel'
 import TextSummary from './components/TextSummary'
 import Statistics from './components/Statistics'
 import AcademicSummary from './components/AcademicSummary'
-import Disclaimer from './components/Disclaimer'
 import HistoryPanel from './components/HistoryPanel'
 import ExportButtons from './components/ExportButtons'
 import LoadingSkeleton from './components/LoadingSkeleton'
@@ -116,10 +115,6 @@ export default function App() {
             />
           </section>
 
-          <div className="mb-6">
-            <Disclaimer />
-          </div>
-
           {error && (
             <div className="mb-6">
               <ErrorBanner message={error} isRateLimit={isRateLimit} onRetry={retry} />
@@ -203,59 +198,51 @@ export default function App() {
                 <div className="space-y-6">
                   <ColoredSentence data={result} sentenceIndex={0} />
 
-                  <div className="grid gap-6 lg:grid-cols-3">
-                    <div className="space-y-3 lg:col-span-2">
-                      {quizMode && (
-                        <div className="rounded-xl border border-gold/30 bg-gold/10 p-3 text-sm font-medium text-teal-dark dark:text-gold-light">
-                          🎯 Skor: {totalCorrect} / {allWords} benar
-                          {totalScored < allWords && (
-                            <span className="text-teal/50">
-                              {' '}
-                              · {allWords - totalScored} belum dijawab
-                            </span>
-                          )}
-                        </div>
+                  {quizMode && (
+                    <div className="rounded-xl border border-gold/30 bg-gold/10 p-3 text-sm font-medium text-teal-dark dark:text-gold-light">
+                      🎯 Skor: {totalCorrect} / {allWords} benar
+                      {totalScored < allWords && (
+                        <span className="text-teal/50"> · {allWords - totalScored} belum dijawab</span>
                       )}
-
-                      <div className="grid gap-4 sm:grid-cols-2">
-                        {result.irab.map((w, i) =>
-                          quizMode ? (
-                            <QuizCard
-                              key={i}
-                              word={w}
-                              index={i}
-                              id={wordCardId(0, i)}
-                              onScored={handleScored}
-                            />
-                          ) : (
-                            <IrabCard key={i} word={w} index={i} id={wordCardId(0, i)} />
-                          ),
-                        )}
-                      </div>
-
-                      <AcademicSummary text={result.ringkasan_akademik} />
                     </div>
+                  )}
 
-                    <aside className="space-y-6">
-                      <StructurePanel data={result} />
-                      {result.catatan_penting_id && (
-                        <section className="rounded-2xl border border-amber-300/50 bg-amber-50/70 dark:border-amber-700/40 dark:bg-amber-900/20 p-4">
-                          <h3 className="mb-1 flex items-center gap-2 font-semibold text-amber-800 dark:text-amber-200">
-                            🔍 Catatan Penting
-                          </h3>
-                          <p className="text-sm text-amber-900/90 dark:text-amber-100/80">
-                            {result.catatan_penting_id}
-                          </p>
-                        </section>
-                      )}
-                      <HistoryPanel
-                        items={history.items}
-                        onLoad={loadFromHistory}
-                        onRemove={history.removeOne}
-                        onClear={history.clearAll}
-                      />
-                    </aside>
+                  {/* Kartu i'rab — urutan dari kanan ke kiri (RTL), tampil rapi & berurutan di atas */}
+                  <div dir="rtl" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                    {result.irab.map((w, i) =>
+                      quizMode ? (
+                        <QuizCard
+                          key={i}
+                          word={w}
+                          index={i}
+                          id={wordCardId(0, i)}
+                          onScored={handleScored}
+                        />
+                      ) : (
+                        <IrabCard key={i} word={w} index={i} id={wordCardId(0, i)} />
+                      ),
+                    )}
                   </div>
+
+                  {/* Panel pelengkap di bagian bawah */}
+                  <StructurePanel data={result} />
+                  {result.catatan_penting_id && (
+                    <section className="rounded-2xl border border-amber-300/50 bg-amber-50/70 dark:border-amber-700/40 dark:bg-amber-900/20 p-4">
+                      <h3 className="mb-1 flex items-center gap-2 font-semibold text-amber-800 dark:text-amber-200">
+                        🔍 Catatan Penting
+                      </h3>
+                      <p className="text-sm text-amber-900/90 dark:text-amber-100/80">
+                        {result.catatan_penting_id}
+                      </p>
+                    </section>
+                  )}
+                  <AcademicSummary text={result.ringkasan_akademik} />
+                  <HistoryPanel
+                    items={history.items}
+                    onLoad={loadFromHistory}
+                    onRemove={history.removeOne}
+                    onClear={history.clearAll}
+                  />
                 </div>
               )}
             </div>

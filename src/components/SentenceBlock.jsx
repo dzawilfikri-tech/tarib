@@ -16,7 +16,7 @@ export default function SentenceBlock({
     <div className="space-y-4">
       <ColoredSentence data={sentence} sentenceIndex={sentenceIndex} />
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div dir="rtl" className="grid gap-4 sm:grid-cols-2">
         {sentence.irab.map((w, i) =>
           quizMode ? (
             <QuizCard

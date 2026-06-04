@@ -36,6 +36,7 @@ export default function QuizCard({ word, index, id, onScored }) {
   return (
     <article
       id={id}
+      dir="ltr"
       className={`scroll-mt-24 rounded-xl border-l-[6px] ${c.border} bg-white/90 dark:bg-darkcard/90
         p-4 shadow-sm ring-1 ring-black/5 dark:ring-white/5`}
     >
