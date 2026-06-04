@@ -201,7 +201,14 @@ export default async function handler(req, res) {
 
     if (!geminiRes.ok) {
       const msg = data?.error?.message || 'Gemini API error'
-      return res.status(geminiRes.status).json({ error: msg })
+      // Ambil info kuota yang dikirim Google (sumber kebenaran untuk limit & waktu reset).
+      const retryMatch = /retry in ([\d.]+)\s*s/i.exec(msg)
+      const limitMatch = /limit:\s*(\d+)/i.exec(msg)
+      return res.status(geminiRes.status).json({
+        error: msg,
+        retryAfter: retryMatch ? Math.ceil(parseFloat(retryMatch[1])) : null,
+        limit: limitMatch ? Number(limitMatch[1]) : null,
+      })
     }
 
     const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || ''
@@ -227,6 +234,8 @@ export default async function handler(req, res) {
       })
     }
 
+    // Sertakan info pemakaian token (dari Gemini) agar frontend bisa melacak konsumsi.
+    parsed._usage = data.usageMetadata || null
     return res.status(200).json(parsed)
   } catch (error) {
     return res

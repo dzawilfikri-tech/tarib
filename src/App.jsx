@@ -15,9 +15,11 @@ import LoadingSkeleton from './components/LoadingSkeleton'
 import ErrorBanner from './components/ErrorBanner'
 import ColorLegend from './components/ColorLegend'
 import PrintView from './components/PrintView'
+import UsagePanel from './components/UsagePanel'
 import { useIrab } from './hooks/useIrab'
 import { useDarkMode } from './hooks/useDarkMode'
 import { useHistory } from './hooks/useHistory'
+import { useUsage } from './hooks/useUsage'
 import { detectMode } from './utils/validation'
 
 export default function App() {
@@ -29,18 +31,25 @@ export default function App() {
   const [loadedData, setLoadedData] = useState(null)
 
   const { dark, toggle: toggleDark } = useDarkMode()
-  const { data, loading, error, isRateLimit, analyzeIrab, retry, reset } = useIrab()
+  const { data, loading, error, isRateLimit, rateLimitInfo, analyzeIrab, retry, reset } = useIrab()
   const history = useHistory()
+  const usage = useUsage()
 
   const autoMode = useMemo(() => detectMode(sentence), [sentence])
 
   useEffect(() => {
     if (data) {
       history.add(data)
+      usage.record(data._usage) // catat token yang terpakai
       setLoadedData(null) // hasil API baru menang atas data riwayat
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data])
+
+  useEffect(() => {
+    if (rateLimitInfo) usage.recordRateLimit(rateLimitInfo)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [rateLimitInfo])
 
   useEffect(() => {
     setScores({})
@@ -114,6 +123,10 @@ export default function App() {
               autoMode={autoMode}
             />
           </section>
+
+          <div className="mb-6">
+            <UsagePanel usage={usage} />
+          </div>
 
           {error && (
             <div className="mb-6">

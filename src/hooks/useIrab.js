@@ -9,6 +9,7 @@ export function useIrab() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
   const [isRateLimit, setIsRateLimit] = useState(false)
+  const [rateLimitInfo, setRateLimitInfo] = useState(null) // { limit, retryAfter }
   const lastReq = useRef(null)
 
   const analyzeIrab = useCallback(async ({ kalimat, mode = 'tunggal', konteks = '' }) => {
@@ -19,6 +20,7 @@ export function useIrab() {
     setLoading(true)
     setError(null)
     setIsRateLimit(false)
+    setRateLimitInfo(null)
     setData(null)
 
     const controller = new AbortController()
@@ -40,7 +42,10 @@ export function useIrab() {
       }
 
       if (!response.ok) {
-        if (response.status === 429) setIsRateLimit(true)
+        if (response.status === 429) {
+          setIsRateLimit(true)
+          setRateLimitInfo({ limit: result?.limit ?? null, retryAfter: result?.retryAfter ?? null })
+        }
         throw new Error(result?.error || `HTTP error ${response.status}`)
       }
 
@@ -76,5 +81,5 @@ export function useIrab() {
     setIsRateLimit(false)
   }, [])
 
-  return { data, loading, error, isRateLimit, analyzeIrab, retry, reset }
+  return { data, loading, error, isRateLimit, rateLimitInfo, analyzeIrab, retry, reset }
 }
