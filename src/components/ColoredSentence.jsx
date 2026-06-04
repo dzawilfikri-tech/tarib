@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { getColor } from '../constants/irabColors'
+import SpeakButton from './SpeakButton'
 
 // cardId harus konsisten dengan IrabCard agar scroll bekerja.
 // si = indeks kalimat (0 untuk mode tunggal), wi = indeks kata.
@@ -9,6 +10,8 @@ export default function ColoredSentence({ data, sentenceIndex = 0, onWordActive 
   const [hovered, setHovered] = useState(null)
 
   if (!data?.irab) return null
+
+  const sentenceText = data.jumlah || data.irab.map((w) => w.kata).join(' ')
 
   function goToCard(i) {
     const el = document.getElementById(wordCardId(sentenceIndex, i))
@@ -56,11 +59,12 @@ export default function ColoredSentence({ data, sentenceIndex = 0, onWordActive 
         })}
       </p>
 
-      {data.terjemahan && (
-        <p className="mt-4 text-center font-lora italic text-teal/70 dark:text-cream/60">
-          “{data.terjemahan}”
-        </p>
-      )}
+      <div className="mt-4 flex items-center justify-center gap-3">
+        <SpeakButton text={sentenceText} />
+        {data.terjemahan && (
+          <p className="font-lora italic text-teal/70 dark:text-cream/60">“{data.terjemahan}”</p>
+        )}
+      </div>
     </div>
   )
 }

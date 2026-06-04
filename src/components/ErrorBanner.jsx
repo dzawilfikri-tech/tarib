@@ -1,11 +1,11 @@
 import { useState, useEffect } from 'react'
 
-export default function ErrorBanner({ message, isRateLimit, onRetry }) {
-  const [countdown, setCountdown] = useState(isRateLimit ? 30 : 0)
+export default function ErrorBanner({ message, isRateLimit, seconds, willAutoRetry, onRetry }) {
+  const [countdown, setCountdown] = useState(0)
 
   useEffect(() => {
     if (!isRateLimit) return
-    setCountdown(30)
+    setCountdown(seconds || 30)
     const timer = setInterval(() => {
       setCountdown((c) => {
         if (c <= 1) {
@@ -16,7 +16,7 @@ export default function ErrorBanner({ message, isRateLimit, onRetry }) {
       })
     }, 1000)
     return () => clearInterval(timer)
-  }, [isRateLimit, message])
+  }, [isRateLimit, seconds, message])
 
   const canRetry = !isRateLimit || countdown === 0
 
@@ -29,8 +29,14 @@ export default function ErrorBanner({ message, isRateLimit, onRetry }) {
           <p className="mt-0.5 text-sm text-rose-600 dark:text-rose-400">{message}</p>
           {isRateLimit && countdown > 0 && (
             <p className="mt-1 text-xs text-rose-500">
-              Batas permintaan API tercapai. Coba lagi dalam {countdown} detik.
+              Batas permintaan API tercapai.{' '}
+              {willAutoRetry
+                ? `Akan dicoba ulang otomatis dalam ${countdown} detik…`
+                : `Coba lagi dalam ${countdown} detik.`}
             </p>
+          )}
+          {isRateLimit && countdown === 0 && willAutoRetry && (
+            <p className="mt-1 text-xs text-rose-500">Mencoba ulang…</p>
           )}
         </div>
         {onRetry && (

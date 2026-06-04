@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { getColor } from '../constants/irabColors'
+import SpeakButton from './SpeakButton'
 
 export default function IrabCard({ word, index, id }) {
   const [showCatatan, setShowCatatan] = useState(false)
@@ -24,13 +25,16 @@ export default function IrabCard({ word, index, id }) {
             <Badge className={c.chip}>{word.status_irab}</Badge>
           )}
         </div>
-        <div className="text-right">
-          <div dir="rtl" className="font-amiri text-[32px] leading-tight text-teal-dark dark:text-cream">
-            {word.kata}
+        <div className="flex items-center gap-2">
+          <SpeakButton text={word.kata} size="sm" />
+          <div className="text-right">
+            <div dir="rtl" className="font-amiri text-[32px] leading-tight text-teal-dark dark:text-cream">
+              {word.kata}
+            </div>
+            {word.transliterasi && (
+              <div className="text-xs italic text-teal/60 dark:text-cream/50">{word.transliterasi}</div>
+            )}
           </div>
-          {word.transliterasi && (
-            <div className="text-xs italic text-teal/60 dark:text-cream/50">{word.transliterasi}</div>
-          )}
         </div>
       </header>
 

@@ -1,11 +1,13 @@
 import { useState, useCallback, useEffect } from 'react'
 
-const KEY = 'tarib-history'
-const MAX = 10
+// Riwayat persisten (localStorage — tidak hilang saat tab ditutup) + favorit.
+// Favorit tidak ikut terpangkas; non-favorit dibatasi MAX_RECENT terbaru.
+const KEY = 'tarib-history-v2'
+const MAX_RECENT = 20
 
 function load() {
   try {
-    const raw = sessionStorage.getItem(KEY)
+    const raw = localStorage.getItem(KEY)
     return raw ? JSON.parse(raw) : []
   } catch {
     return []
@@ -14,10 +16,19 @@ function load() {
 
 function persist(items) {
   try {
-    sessionStorage.setItem(KEY, JSON.stringify(items))
+    localStorage.setItem(KEY, JSON.stringify(items))
   } catch {
-    // storage penuh / tidak tersedia — abaikan
+    // abaikan
   }
+}
+
+// Pangkas: simpan semua favorit + maksimal MAX_RECENT non-favorit terbaru.
+function prune(items) {
+  const fav = items.filter((it) => it.favorit)
+  const rest = items.filter((it) => !it.favorit).slice(0, MAX_RECENT)
+  // Pertahankan urutan asli (favorit bisa di mana saja) — gabungkan lalu urutkan ulang.
+  const keep = new Set([...fav, ...rest].map((it) => it.id))
+  return items.filter((it) => keep.has(it.id))
 }
 
 export function useHistory() {
@@ -27,8 +38,7 @@ export function useHistory() {
     persist(items)
   }, [items])
 
-  // Simpan hasil i'rab penuh agar bisa dimuat ulang tanpa panggil API lagi.
-  // Mendukung mode tunggal (data.jumlah) & paragraf (data.teks_asli).
+  // Simpan hasil i'rab penuh (mode tunggal: data.jumlah, paragraf: data.teks_asli).
   const add = useCallback((data) => {
     const isParagraf = data?.mode === 'paragraf'
     const kalimat = isParagraf ? data?.teks_asli : data?.jumlah
@@ -36,25 +46,37 @@ export function useHistory() {
     const jenis = isParagraf
       ? `Paragraf · ${data?.statistik?.total_kalimat ?? data?.kalimat?.length ?? '-'} kalimat`
       : data?.jenis_jumlah || '-'
+
     setItems((prev) => {
-      const filtered = prev.filter((it) => it.kalimat !== kalimat)
+      const existing = prev.find((it) => it.kalimat === kalimat)
       const entry = {
-        id: Date.now(),
+        id: existing?.id || Date.now(),
         kalimat,
         jenis,
         mode: data?.mode || 'tunggal',
+        favorit: existing?.favorit || false,
         tanggal: new Date().toISOString(),
         data,
       }
-      return [entry, ...filtered].slice(0, MAX)
+      const without = prev.filter((it) => it.kalimat !== kalimat)
+      return prune([entry, ...without])
     })
+  }, [])
+
+  const toggleFavorite = useCallback((id) => {
+    setItems((prev) =>
+      prune(prev.map((it) => (it.id === id ? { ...it, favorit: !it.favorit } : it))),
+    )
   }, [])
 
   const removeOne = useCallback((id) => {
     setItems((prev) => prev.filter((it) => it.id !== id))
   }, [])
 
-  const clearAll = useCallback(() => setItems([]), [])
+  // "Hapus semua" hanya menghapus yang non-favorit; favorit dipertahankan.
+  const clearAll = useCallback(() => {
+    setItems((prev) => prev.filter((it) => it.favorit))
+  }, [])
 
-  return { items, add, removeOne, clearAll }
+  return { items, add, toggleFavorite, removeOne, clearAll }
 }

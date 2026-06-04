@@ -31,7 +31,8 @@ export default function App() {
   const [loadedData, setLoadedData] = useState(null)
 
   const { dark, toggle: toggleDark } = useDarkMode()
-  const { data, loading, error, isRateLimit, rateLimitInfo, analyzeIrab, retry, reset } = useIrab()
+  const { data, loading, error, isRateLimit, rateLimitInfo, willAutoRetry, analyzeIrab, retry, reset } =
+    useIrab()
   const history = useHistory()
   const usage = useUsage()
 
@@ -130,7 +131,13 @@ export default function App() {
 
           {error && (
             <div className="mb-6">
-              <ErrorBanner message={error} isRateLimit={isRateLimit} onRetry={retry} />
+              <ErrorBanner
+                message={error}
+                isRateLimit={isRateLimit}
+                seconds={rateLimitInfo?.retryAfter}
+                willAutoRetry={willAutoRetry}
+                onRetry={retry}
+              />
             </div>
           )}
 
@@ -143,6 +150,12 @@ export default function App() {
           {/* HASIL */}
           {result && !loading && (
             <div className="space-y-6">
+              {result._fromCache && (
+                <div className="rounded-lg border border-emerald-300/50 bg-emerald-50/70 dark:border-emerald-700/40 dark:bg-emerald-900/20 px-3 py-1.5 text-xs text-emerald-700 dark:text-emerald-300">
+                  ⚡ Diambil dari simpanan (cache) — tidak memakai kuota API.
+                </div>
+              )}
+
               {/* Toolbar atas */}
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <ColorLegend />
@@ -201,6 +214,7 @@ export default function App() {
                     <HistoryPanel
                       items={history.items}
                       onLoad={loadFromHistory}
+                      onToggleFavorite={history.toggleFavorite}
                       onRemove={history.removeOne}
                       onClear={history.clearAll}
                     />
@@ -253,6 +267,7 @@ export default function App() {
                   <HistoryPanel
                     items={history.items}
                     onLoad={loadFromHistory}
+                    onToggleFavorite={history.toggleFavorite}
                     onRemove={history.removeOne}
                     onClear={history.clearAll}
                   />
@@ -267,6 +282,7 @@ export default function App() {
               <HistoryPanel
                 items={history.items}
                 onLoad={loadFromHistory}
+                onToggleFavorite={history.toggleFavorite}
                 onRemove={history.removeOne}
                 onClear={history.clearAll}
               />
