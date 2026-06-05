@@ -12,6 +12,8 @@ export default function ArabicInput({
   mode = 'auto',
   onModeChange,
   autoMode = 'tunggal',
+  onAddHarakat,
+  harakatLoading = false,
 }) {
   const [showExamples, setShowExamples] = useState(false)
   const [shake, setShake] = useState(false)
@@ -174,6 +176,26 @@ export default function ArabicInput({
             </div>
           )}
         </div>
+
+        {/* Tambah harakat otomatis */}
+        {onAddHarakat && (
+          <button
+            type="button"
+            onClick={() => onAddHarakat(value)}
+            disabled={isEmpty || harakatLoading || loading}
+            title="Lengkapi harakat (tashkil) teks Arab"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-gold/30 px-3 py-3 text-sm
+              text-teal-dark dark:text-gold-light transition hover:bg-gold/10 disabled:opacity-50"
+          >
+            {harakatLoading ? (
+              <>
+                <Spinner /> Memberi harakat…
+              </>
+            ) : (
+              <>ﹷ Tambah Harakat</>
+            )}
+          </button>
+        )}
 
         {/* Toggle konteks */}
         <button

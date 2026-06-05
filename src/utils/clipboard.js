@@ -29,6 +29,8 @@ function wordLines(w, lang, i) {
   if (lang === 'id') {
     if (w.transliterasi) lines.push(`Transliterasi: ${w.transliterasi}`)
     if (w.makna) lines.push(`Makna: ${w.makna}`)
+    if (w.akar_kata) lines.push(`Akar kata: ${w.akar_kata}`)
+    if (w.wazan) lines.push(`Wazan: ${w.wazan}`)
     if (w.kedudukan) lines.push(`Kedudukan: ${w.kedudukan}`)
     if (w.tanda_irab_id) lines.push(`Tanda I'rab: ${w.tanda_irab_id}`)
     lines.push(`I'rab: ${w.penjelasan_indonesia || ''}`)

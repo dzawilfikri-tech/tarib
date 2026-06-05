@@ -48,6 +48,8 @@ Return ONLY a valid JSON object in this EXACT structure (no markdown, no extra t
       "makna": "arti kata (Indonesia)",
       "jenis_kalimah": "isim | fi'il | harf",
       "sub_jenis": "mis: isim mufrad / fi'il madhi / harf jarr / isim mabni dhamir",
+      "akar_kata": "akar/jadzr kata huruf demi huruf dipisah spasi (mis: 'ك ت ب'). Untuk kata MUSYTAQ atau FI'IL saja; kosongkan '' untuk harf, dhamir, & isim jamid/'alam.",
+      "wazan": "pola/wazan sharaf (mis: 'فَعَلَ' / 'فَاعِل' / 'مَفْعُول' / 'فَعِيل' / 'مُفْعِل'). Kosongkan '' bila tidak relevan (harf/jamid).",
       "penjelasan_arab": "الإعراب الكامل بالعربية بألفاظ النحاة",
       "penjelasan_indonesia": "penjelasan i'rab lengkap & ilmiah (Indonesia)",
       "kedudukan": "Mubtada' | Khabar | Fa'il | Naib Fa'il | Maf'ul Bih | Maf'ul Muthlaq | Maf'ul Liajlih | Maf'ul Ma'ah | Zharaf | Hal | Mustatsna | Munada | Tamyiz | Isim Kana | Khabar Kana | Isim Inna | Khabar Inna | Mudhaf Ilaih | Na'at | 'Athaf | Taukid | Badal | Harf | Fi'il",
@@ -62,8 +64,19 @@ Return ONLY a valid JSON object in this EXACT structure (no markdown, no extra t
   ],
   "catatan_penting_id": "CATATAN PENTING: kata yang sering salah dipahami i'rabnya, ambiguitas i'rab (sebutkan semua kemungkinan + pendapat ulama Bashriyyun/Kufiyyun bila berbeda), dan kaidah nahwu kunci yang berlaku di kalimat ini.",
   "catatan_penting_ar": "ملاحظات نحوية مهمة بالعربية (المواضع المشكلة والخلاف النحوي إن وجد)",
-  "ringkasan_akademik": "Ringkasan SATU paragraf Bahasa Indonesia, formal-ilmiah, menjelaskan kalimat ini secara keseluruhan — siap dicantumkan langsung ke skripsi/laporan akademik."
+  "ringkasan_akademik": "Ringkasan SATU paragraf Bahasa Indonesia, formal-ilmiah, menjelaskan kalimat ini secara keseluruhan — siap dicantumkan langsung ke skripsi/laporan akademik.",
+  "pohon": {
+    "label": "label simpul (mis: 'Jumlah Fi'liyah' / 'Jumlah Ismiyah' / 'Jar-Majrur' / 'Mudhaf-Mudhaf Ilaih')",
+    "kata": "kata Arab bila simpul ini satu kata (mis: 'ذَهَبَ'); kosongkan '' bila simpul gabungan",
+    "anak": [
+      { "label": "fungsi/kedudukan anak (mis: 'Fi'il' / 'Fa'il' / 'Maf'ul Bih')", "kata": "kata Arab", "anak": [] }
+    ]
+  }
 }
+
+ATURAN POHON: "pohon" adalah representasi pohon struktur sintaksis kalimat (i'rab tree).
+Akar = jenis jumlah; cabang = unsur utama (mubtada'-khabar atau fi'il-fa'il-maf'ul, dst);
+jar-majrur & idhafah jadi satu simpul bercabang. Tiap simpul punya "label", "kata" (bila kata tunggal), dan "anak" (array, [] bila daun).
 
 ${SHARED_RULES}`
 
@@ -90,6 +103,8 @@ Return ONLY a valid JSON object in this EXACT structure (no markdown, no extra t
           "makna": "arti (Indonesia)",
           "jenis_kalimah": "isim | fi'il | harf",
           "sub_jenis": "mis: isim mufrad / fi'il madhi / harf jarr",
+          "akar_kata": "akar/jadzr dipisah spasi (mis: 'ك ت ب') untuk musytaq/fi'il; '' untuk harf/jamid",
+          "wazan": "wazan sharaf (mis: 'فَعَلَ'/'فَاعِل'); '' bila tak relevan",
           "penjelasan_arab": "الإعراب بألفاظ النحاة",
           "penjelasan_indonesia": "penjelasan i'rab (Indonesia)",
           "kedudukan": "Mubtada' | Khabar | Fa'il | Maf'ul Bih | Mudhaf Ilaih | Harf | Fi'il | ... (istilah nahwu standar)",
@@ -99,7 +114,12 @@ Return ONLY a valid JSON object in this EXACT structure (no markdown, no extra t
           "catatan_id": "ambiguitas bila ada (opsional)",
           "warna_kategori": "hijau | biru | oranye | merah | ungu | abu-abu | kuning | coklat"
         }
-      ]
+      ],
+      "pohon": {
+        "label": "label simpul akar (mis: 'Jumlah Fi'liyah')",
+        "kata": "",
+        "anak": [ { "label": "fungsi anak", "kata": "kata Arab", "anak": [] } ]
+      }
     }
   ],
   "ringkasan_teks": {

@@ -51,6 +51,28 @@ export default function IrabCard({ word, index, id }) {
         )}
       </div>
 
+      {/* Sharaf: akar kata & wazan */}
+      {(word.akar_kata || word.wazan) && (
+        <div className="mb-3 flex flex-wrap items-center gap-2 text-xs">
+          {word.akar_kata && (
+            <span className="inline-flex items-center gap-1 rounded-md bg-teal/5 dark:bg-white/5 px-2 py-1">
+              <span className="text-teal/50 dark:text-cream/40">Akar:</span>
+              <span dir="rtl" className="font-amiri text-base text-teal-dark dark:text-cream tracking-widest">
+                {word.akar_kata}
+              </span>
+            </span>
+          )}
+          {word.wazan && (
+            <span className="inline-flex items-center gap-1 rounded-md bg-teal/5 dark:bg-white/5 px-2 py-1">
+              <span className="text-teal/50 dark:text-cream/40">Wazan:</span>
+              <span dir="rtl" className="font-amiri text-base text-teal-dark dark:text-cream">
+                {word.wazan}
+              </span>
+            </span>
+          )}
+        </div>
+      )}
+
       {/* Penjelasan Arab */}
       {word.penjelasan_arab && (
         <Section title="الإِعْرَاب" titleClass="font-amiri text-base">

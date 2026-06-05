@@ -16,10 +16,12 @@ import ErrorBanner from './components/ErrorBanner'
 import ColorLegend from './components/ColorLegend'
 import PrintView from './components/PrintView'
 import UsagePanel from './components/UsagePanel'
+import IrabTree from './components/IrabTree'
 import { useIrab } from './hooks/useIrab'
 import { useDarkMode } from './hooks/useDarkMode'
 import { useHistory } from './hooks/useHistory'
 import { useUsage } from './hooks/useUsage'
+import { useTashkil } from './hooks/useTashkil'
 import { detectMode } from './utils/validation'
 
 export default function App() {
@@ -35,6 +37,12 @@ export default function App() {
     useIrab()
   const history = useHistory()
   const usage = useUsage()
+  const { addHarakat, loading: harakatLoading } = useTashkil()
+
+  async function handleAddHarakat(text) {
+    const hasil = await addHarakat(text)
+    if (hasil) setSentence(hasil)
+  }
 
   const autoMode = useMemo(() => detectMode(sentence), [sentence])
 
@@ -122,6 +130,8 @@ export default function App() {
               mode={modeChoice}
               onModeChange={setModeChoice}
               autoMode={autoMode}
+              onAddHarakat={handleAddHarakat}
+              harakatLoading={harakatLoading}
             />
           </section>
 
@@ -199,6 +209,11 @@ export default function App() {
                           {s.penjelasan_struktur_id}
                         </p>
                       )}
+                      {s.pohon && (
+                        <div className="mt-3">
+                          <IrabTree pohon={s.pohon} title={`🌳 Pohon I'rab — Kalimat ${si + 1}`} />
+                        </div>
+                      )}
                     </section>
                   ))}
 
@@ -252,6 +267,7 @@ export default function App() {
                   </div>
 
                   {/* Panel pelengkap di bagian bawah */}
+                  {result.pohon && <IrabTree pohon={result.pohon} />}
                   <StructurePanel data={result} />
                   {result.catatan_penting_id && (
                     <section className="rounded-2xl border border-amber-300/50 bg-amber-50/70 dark:border-amber-700/40 dark:bg-amber-900/20 p-4">

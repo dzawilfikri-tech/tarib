@@ -47,6 +47,101 @@
   }
 }
 
+/* Diagram pohon i'rab (CSS tree dengan konektor garis emas) */
+.irab-tree ul {
+  position: relative;
+  padding: 1.1em 0 0;
+  white-space: nowrap;
+  margin: 0;
+  text-align: center;
+}
+.irab-tree li {
+  display: inline-block;
+  vertical-align: top;
+  text-align: center;
+  list-style: none;
+  position: relative;
+  padding: 1.1em 0.4em 0;
+}
+.irab-tree li::before,
+.irab-tree li::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 50%;
+  border-top: 2px solid #c9a84c;
+  width: 50%;
+  height: 1.1em;
+}
+.irab-tree li::after {
+  right: auto;
+  left: 50%;
+  border-left: 2px solid #c9a84c;
+}
+.irab-tree li:only-child::after,
+.irab-tree li:only-child::before {
+  display: none;
+}
+.irab-tree li:only-child {
+  padding-top: 0;
+}
+.irab-tree li:first-child::before,
+.irab-tree li:last-child::after {
+  border: 0 none;
+}
+.irab-tree li:last-child::before {
+  border-right: 2px solid #c9a84c;
+  border-radius: 0 5px 0 0;
+}
+.irab-tree li:first-child::after {
+  border-radius: 5px 0 0 0;
+}
+.irab-tree > ul > li::before,
+.irab-tree > ul > li::after {
+  display: none;
+}
+.irab-tree > ul > li {
+  padding-top: 0;
+}
+.irab-tree ul ul::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  border-left: 2px solid #c9a84c;
+  width: 0;
+  height: 1.1em;
+}
+.irab-tree .tree-node {
+  display: inline-block;
+  border: 1px solid rgba(201, 168, 76, 0.5);
+  border-radius: 8px;
+  padding: 4px 10px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+.dark .irab-tree .tree-node {
+  background: #222e40;
+  border-color: rgba(201, 168, 76, 0.4);
+}
+.irab-tree .tree-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: #1b4f6b;
+}
+.dark .irab-tree .tree-label {
+  color: #dec177;
+}
+.irab-tree .tree-kata {
+  font-family: 'Amiri', serif;
+  font-size: 20px;
+  color: #123749;
+  line-height: 1.4;
+}
+.dark .irab-tree .tree-kata {
+  color: #f8f4ec;
+}
+
 /* Print: hanya PrintView yang tampil, warna dipaksa cetak */
 @media print {
   body {
